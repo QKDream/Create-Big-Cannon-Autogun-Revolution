@@ -1,24 +1,24 @@
 # Changelog / 更新日志
 
-## v2.8fix2 — 2026-12-07
+## v2.8fix3 — 2026-12-07
 
 **English**
 - 🐛 Fixed a kick/disconnect right after joining a world or server: `Internal Exception: java.lang.NullPointerException: Cannot invoke "net.minecraft.world.level.Level.getEntity(int)" because "p_132520_" is null`. The client packet handlers were injected at HEAD, i.e. before vanilla's `PacketUtils.ensureRunningOnSameThread(...)`, so they also ran on the netty thread while the client level was still null (the login packet had not been applied yet) and the exception tore the connection down. They now take over only when already on the client thread with a valid level and otherwise let vanilla re-dispatch the packet, which also stops a packet from being applied twice
 - 🐛 Fixed four entity checks that never matched: `EntityType#toShortString()` strips the namespace in 1.21.1 (`entity.cbcaddon.apfsds_autocannon` → `apfsds_autocannon`), so `toShortString().startsWith("cbcaddon:")` was always false. The client spawn/move pose fix, the 20 s self-destruct, the chunk-unload cleanup and the SABLE render-rotation suppression were all silently dead; they now use the registry-key namespace, the same check the proximity fuze already used
 - 🛡 Hardening: level/entity null checks in every handler; removed a `@Final` that did not match the real field
-- 📝 Version bumped to 2.8fix2
+- 📝 Version bumped to 2.8fix3
 
 **中文**
 - 🐛 修复进存档/进服务器后立刻断线：`Internal Exception: java.lang.NullPointerException: Cannot invoke "net.minecraft.world.level.Level.getEntity(int)" because "p_132520_" is null`。客户端三个包处理注入在 HEAD，也就是原版 `PacketUtils.ensureRunningOnSameThread(...)` 之前，因此也会在 Netty 线程上执行，此时客户端 level 还没被登录包赋值（为 null），异常直接把连接打断。现在只有在"已在客户端线程且 level 有效"时才接管，否则原样放行让原版重新排包，同时也避免了同一个包被应用两次
 - 🐛 修复四处从未生效的弹体判定：1.21.1 的 `EntityType#toShortString()` 会去掉命名空间（`entity.cbcaddon.apfsds_autocannon` → `apfsds_autocannon`），所以 `toShortString().startsWith("cbcaddon:")` 恒为 false。客户端出生点/移动插值还原、20 秒自毁、离开已加载区块清除、SABLE 渲染旋转抑制全都是静默死代码；现统一改为读注册表键的命名空间（与近炸引信同一套判定）
 - 🛡 加固：每个处理器都加 level/entity 判空；去掉与实际字段不符的 `@Final`
-- 📝 版本号提升至 2.8fix2
+- 📝 版本号提升至 2.8fix3
 
 **Русский**
 - 🐛 Исправлено отключение сразу после входа в мир/на сервер: `Internal Exception: java.lang.NullPointerException: Cannot invoke "net.minecraft.world.level.Level.getEntity(int)" because "p_132520_" is null`. Обработчики клиентских пакетов были инжектированы в HEAD, то есть до вызова `PacketUtils.ensureRunningOnSameThread(...)`, поэтому выполнялись ещё в потоке Netty, когда клиентский level ещё null (пакет входа не применён), и исключение рвало соединение. Теперь они срабатывают только в клиентском потоке при валидном level, иначе пакет обрабатывает ванильная логика заново — заодно пакет больше не применяется дважды
 - 🐛 Исправлены четыре проверки сущностей, которые никогда не совпадали: в 1.21.1 `EntityType#toShortString()` отбрасывает пространство имён (`entity.cbcaddon.apfsds_autocannon` → `apfsds_autocannon`), поэтому `toShortString().startsWith("cbcaddon:")` всегда было false. Из-за этого молча не работали: коррекция позиции при спавне/движении, самоуничтожение через 20 с, очистка при выгрузке чанка и подавление поворота рендера SABLE. Теперь используется пространство имён из ключа реестра — та же проверка, что у взрывателя
 - 🛡 Устойчивость: проверки на null для level/entity в каждом обработчике; убран неверный `@Final`
-- 📝 Версия повышена до 2.8fix2
+- 📝 Версия повышена до 2.8fix3
 
 ## v2.8fix1 — 2026-10-30
 
