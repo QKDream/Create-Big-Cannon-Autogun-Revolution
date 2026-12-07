@@ -1,5 +1,7 @@
 package com.cbcaddon.addon.mixin;
 
+import com.cbcaddon.addon.util.CBCAddonEntities;
+
 import net.minecraft.server.level.ServerLevel;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -24,7 +26,7 @@ public abstract class ProjectileSelfDestructMixin {
     private void cbcaddon$selfDestructAfter20s(CallbackInfo ci) {
         AbstractCannonProjectile self = (AbstractCannonProjectile) (Object) this;
         if (self.level().isClientSide()) return;
-        if (!self.getType().toShortString().startsWith("cbcaddon:")) return;
+        if (!CBCAddonEntities.isCbcAddon(self)) return;
         if (self.isInGround()) return;
         if (self.tickCount >= SELF_DESTRUCT_TICKS) {
             self.discard();
@@ -39,7 +41,7 @@ public abstract class ProjectileSelfDestructMixin {
     private void cbcaddon$removeWhenLeavingLoadedChunks(CallbackInfo ci) {
         AbstractCannonProjectile self = (AbstractCannonProjectile) (Object) this;
         if (self.level().isClientSide()) return;
-        if (!self.getType().toShortString().startsWith("cbcaddon:")) return;
+        if (!CBCAddonEntities.isCbcAddon(self)) return;
         if (self.isInGround()) return;
         if (self.level() instanceof ServerLevel serverLevel && !serverLevel.hasChunkAt(self.blockPosition())) {
             self.discard();

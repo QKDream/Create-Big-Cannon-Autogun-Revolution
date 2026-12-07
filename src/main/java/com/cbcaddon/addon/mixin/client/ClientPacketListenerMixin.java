@@ -1,5 +1,8 @@
 package com.cbcaddon.addon.mixin.client;
 
+import com.cbcaddon.addon.util.CBCAddonEntities;
+
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
@@ -8,7 +11,6 @@ import net.minecraft.network.protocol.game.ClientboundTeleportEntityPacket;
 import net.minecraft.network.protocol.game.VecDeltaCodec;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
-import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -31,17 +33,32 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class ClientPacketListenerMixin {
 
     @Shadow
-    @Final
     private ClientLevel level;
 
-    private static boolean cbcaddon$isOurEntity(Entity entity) {
-        return entity != null && !entity.isRemoved() && entity.getType().toShortString().startsWith("cbcaddon:");
+    /**
+     * Vanilla handlers start with
+     * {@code PacketUtils.ensureRunningOnSameThread(this, minecraft)}, which re-queues the
+     * packet onto the client thread when it is still being handled on the netty thread and
+     * aborts the current dispatch. Our injections sit at HEAD, i.e. BEFORE that call, so
+     * without this gate they would run off-thread: at that point {@code level} is still
+     * null (the login packet that creates it has not been applied yet) and the resulting
+     * NullPointerException kills the connection right after joining a world / server
+     * ("Internal Exception: java.lang.NullPointerException: Cannot invoke
+     * ClientboundMoveEntityPacket.getEntity ... because p_132520_ is null").
+     *
+     * Keeping the injected logic on the client thread (and letting vanilla re-dispatch the
+     * packet otherwise) also prevents the packet from being applied twice.
+     */
+    private boolean cbcaddon$onClientThread() {
+        Minecraft minecraft = Minecraft.getInstance();
+        return minecraft != null && minecraft.isSameThread() && this.level != null;
     }
 
     @Inject(method = "handleMoveEntity", at = @At("HEAD"), cancellable = true)
     private void cbcaddon$handleMoveEntity(ClientboundMoveEntityPacket packet, CallbackInfo ci) {
+        if (!cbcaddon$onClientThread()) return;
         Entity entity = packet.getEntity(this.level);
-        if (!cbcaddon$isOurEntity(entity) || entity.isControlledByLocalInstance()) return;
+        if (!CBCAddonEntities.isLiveCbcAddon(entity) || entity.isControlledByLocalInstance()) return;
         if (packet.hasPosition()) {
             VecDeltaCodec codec = entity.getPositionCodec();
             Vec3 pos = codec.decode(packet.getXa(), packet.getYa(), packet.getZa());
@@ -59,26 +76,27 @@ public abstract class ClientPacketListenerMixin {
 
     @Inject(method = "handleTeleportEntity", at = @At("HEAD"), cancellable = true)
     private void cbcaddon$handleTeleportEntity(ClientboundTeleportEntityPacket packet, CallbackInfo ci) {
+        if (!cbcaddon$onClientThread()) return;
         Entity entity = this.level.getEntity(packet.getId());
-        if (!cbcaddon$isOurEntity(entity)) return;
+        if (!CBCAddonEntities.isCbcAddon(entity)) return;
         double x = packet.getX();
         double y = packet.getY();
         double z = packet.getZ();
         entity.syncPacketPositionCodec(x, y, z);
         if (!entity.isControlledByLocalInstance()) {
             entity.lerpTo(x, y, z, packet.getyRot() * 360.0F / 256.0F, packet.getxRot() * 360.0F / 256.0F, 3);
+            entity.setOnGround(packet.isOnGround());
         }
-        entity.setOnGround(packet.isOnGround());
         ci.cancel();
     }
 
     @Inject(method = "handleAddEntity", at = @At("TAIL"))
     private void cbcaddon$fixSpawnPose(ClientboundAddEntityPacket packet, CallbackInfo ci) {
+        if (!cbcaddon$onClientThread()) return;
         Entity entity = this.level.getEntity(packet.getId());
-        if (cbcaddon$isOurEntity(entity)) {
+        if (CBCAddonEntities.isLiveCbcAddon(entity)) {
             entity.setPos(packet.getX(), packet.getY(), packet.getZ());
             entity.setOldPosAndRot();
         }
     }
 }
-

@@ -1,5 +1,7 @@
 package com.cbcaddon.addon.mixin.sable;
 
+import com.cbcaddon.addon.util.CBCAddonEntities;
+
 import net.minecraft.world.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
@@ -24,9 +26,8 @@ public abstract class EntitySubLevelRotationHelperMixin {
     @Inject(method = "getSubLevelInheritedOrientation", at = @At("HEAD"), cancellable = true, remap = false, require = 0)
     private static void cbcaddon$noShipRotation(Entity entity, @Coerce Object poseGetter, @Coerce Object type,
                                                 CallbackInfoReturnable<Object> cir) {
-        if (entity != null && !entity.isRemoved() && entity.getType().toShortString().startsWith("cbcaddon:")) {
+        if (CBCAddonEntities.isLiveCbcAddon(entity)) {
             cir.setReturnValue(null);
         }
     }
 }
-

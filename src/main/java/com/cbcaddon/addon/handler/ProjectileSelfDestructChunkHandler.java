@@ -3,6 +3,8 @@ package com.cbcaddon.addon.handler;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.cbcaddon.addon.util.CBCAddonEntities;
+
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.chunk.ChunkAccess;
@@ -32,7 +34,7 @@ public final class ProjectileSelfDestructChunkHandler {
         List<Entity> toDiscard = new ArrayList<>();
         for (Entity entity : serverLevel.getEntities((Entity) null, box, e -> e instanceof AbstractCannonProjectile proj
                 && !proj.isInGround()
-                && proj.getType().toShortString().startsWith("cbcaddon:"))) {
+                && CBCAddonEntities.isCbcAddon(proj))) {
             toDiscard.add(entity);
         }
         for (Entity entity : toDiscard) {
