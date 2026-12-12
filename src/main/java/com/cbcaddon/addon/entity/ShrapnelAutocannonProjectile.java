@@ -1,5 +1,7 @@
 package com.cbcaddon.addon.entity;
 
+import com.cbcaddon.addon.item.HighVelocitySupport;
+import rbasamoyai.createbigcannons.munitions.config.components.BallisticPropertiesComponent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Position;
 import net.minecraft.world.entity.EntityType;
@@ -10,20 +12,24 @@ import rbasamoyai.createbigcannons.munitions.autocannon.flak.FlakAutocannonProje
 
 public class ShrapnelAutocannonProjectile extends FlakAutocannonProjectile {
     private boolean highVelocity;
+    private boolean highVelocityBoost;
     private boolean soulFire;
     /** 一次性闸：deflection 0.30 意味着掠射命中会弹跳，弹一下就会再爆一次满破片。
      *  一颗弹只允许爆一次，否则同一发弹药能连开数次破片云，客户端直接被方块粒子刷屏。 */
     private boolean hasDetonated;
 
     public ShrapnelAutocannonProjectile(EntityType<? extends ShrapnelAutocannonProjectile> type, Level level) { super(type, level); }
-    public void setHighVelocity(boolean hv) { this.highVelocity = hv; }
+    public void setHighVelocity(boolean hv) {
+        this.highVelocity = hv;
+        this.highVelocityBoost = hv;
+    }
     public void setSoulFire(boolean sf) { this.soulFire = sf; }
 
     @Override
     public void tick() {
-        if (this.highVelocity && this.tickCount == 0) {
+        if (this.highVelocityBoost && this.tickCount == 0) {
             this.setDeltaMovement(this.getDeltaMovement().scale(2.0));
-            this.highVelocity = false;
+            this.highVelocityBoost = false;
         }
         super.tick();
         if (!this.isInGround() && this.getDeltaMovement().lengthSqr() > 0.001) {
@@ -43,5 +49,10 @@ public class ShrapnelAutocannonProjectile extends FlakAutocannonProjectile {
                 e.hurt(this.damageSources().explosion(this, this.getOwner()), e.getMaxHealth() * 0.25f);
             }
         }
+    }
+
+    @Override
+    protected BallisticPropertiesComponent getBallisticProperties() {
+        return HighVelocitySupport.scalePenetration(super.getBallisticProperties(), this.highVelocity);
     }
 }

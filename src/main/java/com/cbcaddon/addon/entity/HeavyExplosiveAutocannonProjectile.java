@@ -1,5 +1,6 @@
 package com.cbcaddon.addon.entity;
 
+import com.cbcaddon.addon.item.HighVelocitySupport;
 import net.minecraft.core.Position;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -28,6 +29,7 @@ public class HeavyExplosiveAutocannonProjectile extends FlakAutocannonProjectile
     private static final double TOUGHNESS_BONUS_CAP = 5.0;
     private boolean hasDetonated;
     private boolean highVelocity;
+    private boolean highVelocityBoost;
 
     public HeavyExplosiveAutocannonProjectile(EntityType<? extends HeavyExplosiveAutocannonProjectile> type, Level level) {
         super(type, level);
@@ -35,13 +37,14 @@ public class HeavyExplosiveAutocannonProjectile extends FlakAutocannonProjectile
 
     public void setHighVelocity(boolean hv) {
         this.highVelocity = hv;
+        this.highVelocityBoost = hv;
     }
 
     @Override
     public void tick() {
-        if (this.highVelocity && this.tickCount == 0) {
+        if (this.highVelocityBoost && this.tickCount == 0) {
             this.setDeltaMovement(this.getDeltaMovement().scale(2.0));
-            this.highVelocity = false;
+            this.highVelocityBoost = false;
         }
         Vec3 before = this.position();
         Vec3 velocity = this.getDeltaMovement();
@@ -88,12 +91,12 @@ public class HeavyExplosiveAutocannonProjectile extends FlakAutocannonProjectile
         double distance = this.getTotalDisplacement();
         double penetrationBonus = Math.min(distance * PENETRATION_PER_BLOCK, PENETRATION_BONUS_CAP);
         double toughnessBonus = Math.min(distance * TOUGHNESS_PER_BLOCK, TOUGHNESS_BONUS_CAP);
-        return new BallisticPropertiesComponent(
+        return HighVelocitySupport.scalePenetration(new BallisticPropertiesComponent(
             base.gravity(), base.drag(), base.isQuadraticDrag(),
             base.durabilityMass(),
             base.penetration() + (float) penetrationBonus,
             base.toughness() + (float) toughnessBonus,
-            base.deflection());
+            base.deflection()), this.highVelocity);
     }
 
     @Override

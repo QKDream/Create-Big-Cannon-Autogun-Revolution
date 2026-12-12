@@ -1,5 +1,7 @@
 package com.cbcaddon.addon.entity;
 
+import com.cbcaddon.addon.item.HighVelocitySupport;
+import rbasamoyai.createbigcannons.munitions.config.components.BallisticPropertiesComponent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Position;
 import net.minecraft.world.entity.EntityType;
@@ -16,19 +18,23 @@ import rbasamoyai.createbigcannons.munitions.autocannon.flak.FlakAutocannonProje
 
 public class ThermiteAutocannonProjectile extends FlakAutocannonProjectile {
     private boolean highVelocity;
+    private boolean highVelocityBoost;
     private boolean soulFire;
     private boolean hasDetonated;
     private BlockPos targetBlock;
 
     public ThermiteAutocannonProjectile(EntityType<? extends ThermiteAutocannonProjectile> type, Level level) { super(type, level); }
-    public void setHighVelocity(boolean hv) { this.highVelocity = hv; }
+    public void setHighVelocity(boolean hv) {
+        this.highVelocity = hv;
+        this.highVelocityBoost = hv;
+    }
     public void setSoulFire(boolean sf) { this.soulFire = sf; }
 
     @Override
     public void tick() {
-        if (this.highVelocity && this.tickCount == 0) {
+        if (this.highVelocityBoost && this.tickCount == 0) {
             this.setDeltaMovement(this.getDeltaMovement().scale(2.0));
-            this.highVelocity = false;
+            this.highVelocityBoost = false;
         }
         super.tick();
         if (!this.isInGround() && this.getDeltaMovement().lengthSqr() > 0.001) {
@@ -70,5 +76,10 @@ public class ThermiteAutocannonProjectile extends FlakAutocannonProjectile {
                 }
             }
         }
+    }
+
+    @Override
+    protected BallisticPropertiesComponent getBallisticProperties() {
+        return HighVelocitySupport.scalePenetration(super.getBallisticProperties(), this.highVelocity);
     }
 }

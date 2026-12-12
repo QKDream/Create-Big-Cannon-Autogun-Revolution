@@ -1,5 +1,25 @@
 # Changelog / 更新日志
 
+## v2.8fix5 — 2026-12-12
+
+**English**
+- ✨ The original `cbcaddon:high_velocity_autocannon_cartridge` can now be loaded into the Create: Fire Control Mianbao autocannon as well. A narrowly scoped `@Pseudo` mixin widens that adapter's hard-coded `createbigcannons` namespace whitelist, and only for our own *filled* cartridges; the ammo-box check now also accepts boxes whose contents are vanilla CBC, our filled cartridges, or empty. The mixin is gated by the mixin plugin on `create_fire_control` being loaded and uses `require = 0`, so it is skipped when Fire Control is absent or changes signature
+- ⚖️ High-velocity rounds now double **penetration** too, not just muzzle velocity (`getBallisticProperties()` doubles `penetration` and leaves gravity/drag/toughness/deflection/durability mass untouched). Heavy Explosive rounds double their final effective penetration (base + distance bonus)
+- 🛡 The high-velocity flag is now persistent; only the speed boost is consumed on tick 0, otherwise the marker would be gone by the time the shell hits something and the doubled penetration would never apply
+- 📝 Version bumped to 2.8fix5
+
+**中文**
+- ✨ 老的高速弹壳（`cbcaddon:high_velocity_autocannon_cartridge`）现在也能直接装进火控面包炮。新增一个范围极窄的 `@Pseudo` 混入，放宽该适配层写死的 `createbigcannons` 命名空间白名单 —— 只对本模组"已装弹"的弹壳生效；弹药盒判定改为盒内是原版 CBC、本模组已装弹弹壳或空时放行。该混入由混入插件按 `create_fire_control` 是否加载门控，并带 `require = 0`，火控缺席或改签名时自动跳过
+- ⚖️ 二倍速弹的**穿透也翻倍**，不再只翻速度（在 `getBallisticProperties()` 里把 `penetration` ×2，重力/阻力/韧性/跳弹/耐久质量都不动）。重爆弹按最终有效穿透（基础值 + 距离加成）翻倍
+- 🛡 "高速"标记改为持久标记，只把速度加成保持为第 0 tick 一次性；否则撞击时标记已被清掉，2 倍穿透永远不生效
+- 📝 版本号提升至 2.8fix5
+
+**Русский**
+- ✨ Старый `cbcaddon:high_velocity_autocannon_cartridge` теперь тоже заряжается в орудие Mianbao из Create: Fire Control. Узкий `@Pseudo`-миксин расширяет зашитый белый список по пространству имён `createbigcannons` — только для наших *снаряженных* патронов; проверка ящика теперь пропускает ящики с ванильными CBC-патронами, нашими снаряжёнными патронами или пустые. Миксин включается плагином только при наличии `create_fire_control` и использует `require = 0`
+- ⚖️ Высокоскоростные снаряды теперь удваивают и **бронепробитие**, а не только скорость (`getBallisticProperties()` удваивает `penetration`, гравитация/сопротивление/прочность/рикошет не меняются). Тяжёлый фугасный снаряд удваивает итоговое эффективное пробитие
+- 🛡 Флаг «высокая скорость» теперь постоянный, одноразово применяется только ускорение на 0-м тике
+- 📝 Версия повышена до 2.8fix5
+
 ## v2.8fix4 — 2026-12-12
 
 **English**

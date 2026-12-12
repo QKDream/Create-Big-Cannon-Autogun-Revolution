@@ -1,5 +1,7 @@
 package com.cbcaddon.addon.entity;
 
+import com.cbcaddon.addon.item.HighVelocitySupport;
+import rbasamoyai.createbigcannons.munitions.config.components.BallisticPropertiesComponent;
 import net.minecraft.core.Position;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -21,6 +23,7 @@ public class SmokeAutocannonProjectile extends FlakAutocannonProjectile {
     private boolean hasPotion;
     private PotionContents potionContents;
     private boolean highVelocity;
+    private boolean highVelocityBoost;
 
     public SmokeAutocannonProjectile(EntityType<? extends SmokeAutocannonProjectile> type, Level level) {
         super(type, level);
@@ -33,13 +36,16 @@ public class SmokeAutocannonProjectile extends FlakAutocannonProjectile {
         this.potionContents = contents;
     }
 
-    public void setHighVelocity(boolean hv) { this.highVelocity = hv; }
+    public void setHighVelocity(boolean hv) {
+        this.highVelocity = hv;
+        this.highVelocityBoost = hv;
+    }
 
     @Override
     public void tick() {
-        if (this.highVelocity && this.tickCount == 0) {
+        if (this.highVelocityBoost && this.tickCount == 0) {
             this.setDeltaMovement(this.getDeltaMovement().scale(2.0));
-            this.highVelocity = false;
+            this.highVelocityBoost = false;
         }
         super.tick();
         if (!this.isInGround() && this.getDeltaMovement().lengthSqr() > 0.001) {
@@ -75,5 +81,10 @@ public class SmokeAutocannonProjectile extends FlakAutocannonProjectile {
             }
         }
         this.discard();
+    }
+
+    @Override
+    protected BallisticPropertiesComponent getBallisticProperties() {
+        return HighVelocitySupport.scalePenetration(super.getBallisticProperties(), this.highVelocity);
     }
 }

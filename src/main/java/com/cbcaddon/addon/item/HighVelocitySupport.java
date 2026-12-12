@@ -6,6 +6,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
+import rbasamoyai.createbigcannons.munitions.config.components.BallisticPropertiesComponent;
 
 /**
  * The "high velocity" marker is stored on the <b>round</b> (CUSTOM_DATA key
@@ -58,5 +59,20 @@ public final class HighVelocitySupport {
         tag.putBoolean(KEY, true);
         copy.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
         return copy;
+    }
+
+    /**
+     * Doubles the penetration of a ballistic profile while leaving every other field
+     * (gravity, drag, toughness, deflection) untouched. Used by the projectiles so a
+     * high-velocity round also hits armour twice as hard.
+     */
+    public static BallisticPropertiesComponent scalePenetration(BallisticPropertiesComponent base, boolean highVelocity) {
+        if (!highVelocity || base == null) return base;
+        return new BallisticPropertiesComponent(
+                base.gravity(), base.drag(), base.isQuadraticDrag(),
+                base.durabilityMass(),
+                base.penetration() * 2.0F,
+                base.toughness(),
+                base.deflection());
     }
 }

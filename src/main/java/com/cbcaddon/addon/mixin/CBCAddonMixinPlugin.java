@@ -35,6 +35,20 @@ public class CBCAddonMixinPlugin implements IMixinConfigPlugin {
         }
     }
 
+    private static boolean isFireControlAvailable() {
+        try {
+            Class.forName("com.hooya.stabilizedturret.compat.mianbao.MianbaoMountedAutocannonContraption", false,
+                    Thread.currentThread().getContextClassLoader());
+            return true;
+        } catch (Throwable t) {
+            try {
+                return ModList.get().isLoaded("create_fire_control");
+            } catch (Throwable t2) {
+                return false;
+            }
+        }
+    }
+
     @Override
     public void onLoad(String mixinPackage) {
     }
