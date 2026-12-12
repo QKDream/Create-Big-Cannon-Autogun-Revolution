@@ -1,5 +1,39 @@
 # Changelog / 更新日志
 
+## v2.8fix6 — 2026-12-12
+
+> 对外发布版。2.8fix4 / 2.8fix5 是过程中的内部测试编号，内容与本版相同；文件与存档完全兼容。
+
+**English**
+- 🔧 Fixed the client disconnect right after joining a world or server (`Internal Exception: NullPointerException ... "p_132520_" is null`). The client packet handlers injected at HEAD, i.e. before vanilla's `PacketUtils.ensureRunningOnSameThread(...)`, so they also ran on the netty thread while the client level was still null; both client mixins are removed, so the crash path no longer exists
+- 🔧 SABLE ships: our projectiles are handed back to SABLE/vanilla (which wrap vanilla's `lerpTo` with `@WrapOperation` to convert sub-level-local ↔ world coordinates; the removed handlers bypassed that conversion). Behaviour is now identical to 2.8fix1, where those checks were dead code anyway
+- 🔧 Four projectile checks work again: `EntityType#toShortString()` strips the namespace in 1.21.1, so `startsWith("cbcaddon:")` never matched and the 20 s self-destruct, the chunk-unload cleanup, the leaving-chunk cleanup and the SABLE render-rotation suppression were all silently dead. They now use the registry-key namespace
+- 🔧 High-velocity rounds now work in cannons that only accept vanilla CBC ammunition (Create: Fire Control's Mianbao autocannon and similar): the "high velocity" marker moved onto the round, the gunpowder upgrade keeps the original cartridge item, and a narrowly gated `@Pseudo` mixin widens that adapter's hard-coded `createbigcannons` namespace whitelist for our filled cartridges only. Old high-velocity cartridges work there too
+- ⚖️ High-velocity rounds now double **penetration** as well as muzzle velocity (Heavy Explosive doubles its final effective penetration). The marker is persistent; only the speed boost is one-shot on tick 0
+- 🐛 Heavy Explosive rounds can be high velocity too, and the missing `cbcaddon:heavy_explosive_autocannon` entry was added to `ritchiesprojectilelib:precise_motion`
+- 📝 README corrected (real penetration values, how to make high-velocity rounds, addon compatibility)
+- 📝 Version bumped to 2.8fix6
+
+**中文**
+- 🔧 修复进世界/进服务器立刻断线（`Internal Exception: NullPointerException ... "p_132520_" is null`）。客户端包处理注入在 HEAD，即原版 `PacketUtils.ensureRunningOnSameThread(...)` 之前，会在 Netty 线程上、客户端 level 仍为 null 时执行；两个客户端混入已删除，崩溃路径不复存在
+- 🔧 SABLE 船上：弹体交回 SABLE/原版处理（SABLE 用 `@WrapOperation` 包住原版 `lerpTo` 做子关卡坐标换算，被删掉的处理器正是绕过了这套换算）。行为与 2.8fix1 一致，而那段判定当时本来就是死代码
+- 🔧 四处弹体判定恢复生效：`EntityType#toShortString()` 在 1.21.1 会剥掉命名空间，`startsWith("cbcaddon:")` 恒为 false，导致 20 秒自毁、区块卸载清理、离开区块清理、SABLE 渲染旋转抑制全部静默失效。现统一改用注册表键命名空间
+- 🔧 二倍速弹现在能装进只认原版 CBC 弹药的机炮（火控面包机炮等）：高速标记改记在弹头上，火药升级保留原弹壳物品，并加一个按火控是否存在门控的窄范围 `@Pseudo` 混入放宽其写死的 `createbigcannons` 命名空间白名单（只对本模组已装弹的弹壳）。老的高速弹壳同样可用
+- ⚖️ 二倍速弹的**穿透也翻倍**（重爆弹按最终有效穿透翻倍）；标记改为持久，只有速度加成在第 0 tick 一次性应用
+- 🐛 重爆弹支持二倍速；`ritchiesprojectilelib:precise_motion` 补上遗漏的 `cbcaddon:heavy_explosive_autocannon`
+- 📝 README 数值订正（真实穿透值、高速弹两种做法、附属兼容说明）
+- 📝 版本号提升至 2.8fix6
+
+**Русский**
+- 🔧 Исправлено отключение сразу после входа в мир/на сервер (`Internal Exception: NullPointerException ... "p_132520_" is null`): клиентские обработчики пакетов были инжектированы в HEAD, то есть до `PacketUtils.ensureRunningOnSameThread(...)`, и выполнялись в потоке Netty при ещё пустом level. Оба клиентских миксина удалены
+- 🔧 Корабли SABLE: снаряды снова обрабатываются SABLE/ванилью (SABLE оборачивает `lerpTo` через `@WrapOperation` для пересчёта координат подуровня; удалённые обработчики этот пересчёт обходили)
+- 🔧 Снова работают четыре проверки: `EntityType#toShortString()` в 1.21.1 отбрасывает пространство имён, поэтому `startsWith("cbcaddon:")` никогда не совпадало — самоуничтожение через 20 с, очистка при выгрузке чанка, очистка при выходе за чанк и подавление поворота рендера SABLE молча не работали. Теперь используется пространство имён из ключа реестра
+- 🔧 Высокоскоростные снаряды работают в орудиях, принимающих только ванильные патроны CBC (Mianbao из Create: Fire Control и подобные): флаг «высокая скорость» хранится на снаряде, рецепт с порохом сохраняет исходный патрон, а узкий `@Pseudo`-миксин расширяет зашитый белый список до нашего снаряжённого патрона. Старые патроны тоже подходят
+- ⚖️ Высокоскоростные снаряды теперь удваивают и **бронепробитие** (тяжёлый фугасный — итоговое эффективное). Флаг постоянный, одноразово применяется только ускорение на 0-м тике
+- 🐛 Тяжёлый фугасный снаряд поддерживает высокую скорость; в `precise_motion` добавлен пропущенный `cbcaddon:heavy_explosive_autocannon`
+- 📝 README исправлен
+- 📝 Версия повышена до 2.8fix6
+
 ## v2.8fix5 — 2026-12-12
 
 **English**
