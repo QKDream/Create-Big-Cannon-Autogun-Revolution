@@ -18,6 +18,7 @@ public class HeavyExplosiveAutocannonRoundItem extends FlakAutocannonRoundItem {
     @Override
     public AbstractAutocannonProjectile getAutocannonProjectile(ItemStack stack, Level level) {
         HeavyExplosiveAutocannonProjectile projectile = ModEntities.HEAVY_EXPLOSIVE_AUTOCANNON.get().create(level);
+        if (HighVelocitySupport.isHighVelocity(stack)) projectile.setHighVelocity(true);
         return projectile;
     }
     @Override

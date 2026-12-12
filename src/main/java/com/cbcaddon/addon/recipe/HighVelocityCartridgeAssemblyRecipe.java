@@ -2,7 +2,8 @@ package com.cbcaddon.addon.recipe;
 
 import com.cbcaddon.addon.init.ModItems;
 import com.cbcaddon.addon.init.ModRecipeSerializers;
-import com.cbcaddon.addon.item.FragGrenadeRoundItem;
+import com.cbcaddon.addon.item.HighVelocitySupport;
+
 import net.minecraft.core.HolderLookup;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
@@ -29,6 +30,8 @@ public class HighVelocityCartridgeAssemblyRecipe extends CustomRecipe {
             if (stack.getItem() instanceof AutocannonRoundItem) {
                 // FragGrenade cannot be used in high-velocity cartridge
                 if (stack.getItem() == ModItems.FRAG_GRENADE_ROUND.get()) return false;
+                // Only our own rounds know how to read the high-velocity marker
+                if (!HighVelocitySupport.isCbcAddonRound(stack)) return false;
                 if (roundIdx != -1) return false;
                 roundIdx = i;
             } else if (stack.getItem() == ModItems.HIGH_VELOCITY_CARTRIDGE.get() && !AutocannonCartridgeItem.hasProjectile(stack)) {
@@ -53,7 +56,9 @@ public class HighVelocityCartridgeAssemblyRecipe extends CustomRecipe {
         }
         if (round.isEmpty()) return ItemStack.EMPTY;
         ItemStack result = new ItemStack(ModItems.HIGH_VELOCITY_CARTRIDGE.get());
-        AutocannonCartridgeItem.writeProjectile(round, result);
+        // The marker lives on the round so that the round keeps its speed when it is
+        // later moved into a vanilla CBC cartridge (see HighVelocitySupport).
+        AutocannonCartridgeItem.writeProjectile(HighVelocitySupport.mark(round), result);
         return result;
     }
 

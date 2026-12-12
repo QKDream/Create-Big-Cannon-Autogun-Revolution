@@ -27,13 +27,22 @@ public class HeavyExplosiveAutocannonProjectile extends FlakAutocannonProjectile
     private static final double TOUGHNESS_PER_BLOCK = 0.125;
     private static final double TOUGHNESS_BONUS_CAP = 5.0;
     private boolean hasDetonated;
+    private boolean highVelocity;
 
     public HeavyExplosiveAutocannonProjectile(EntityType<? extends HeavyExplosiveAutocannonProjectile> type, Level level) {
         super(type, level);
     }
 
+    public void setHighVelocity(boolean hv) {
+        this.highVelocity = hv;
+    }
+
     @Override
     public void tick() {
+        if (this.highVelocity && this.tickCount == 0) {
+            this.setDeltaMovement(this.getDeltaMovement().scale(2.0));
+            this.highVelocity = false;
+        }
         Vec3 before = this.position();
         Vec3 velocity = this.getDeltaMovement();
         double speedSq = velocity.lengthSqr();

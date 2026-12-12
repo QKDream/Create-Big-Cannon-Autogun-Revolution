@@ -9,6 +9,7 @@
     "cbcaddon:multipurpose_autocannon",
     "cbcaddon:frag_grenade",
     "cbcaddon:frag_sub",
-    "cbcaddon:smoke_autocannon"
+    "cbcaddon:smoke_autocannon",
+    "cbcaddon:heavy_explosive_autocannon"
   ]
 }

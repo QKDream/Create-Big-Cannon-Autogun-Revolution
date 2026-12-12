@@ -24,7 +24,9 @@ public class APFSDSAutocannonRoundItem extends APAutocannonRoundItem {
 
     @Override
     public AbstractAutocannonProjectile getAutocannonProjectile(ItemStack stack, Level level) {
-        return ModEntities.APFSDS_AUTOCANNON.get().create(level);
+        APFSDSAutocannonProjectile projectile = ModEntities.APFSDS_AUTOCANNON.get().create(level);
+        if (HighVelocitySupport.isHighVelocity(stack)) projectile.setHighVelocity(true);
+        return projectile;
     }
 
     @Override

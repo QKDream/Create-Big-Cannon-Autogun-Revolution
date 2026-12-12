@@ -7,10 +7,7 @@
   "mixins": [
     "ProjectileSelfDestructMixin"
   ],
-  "client": [
-    "client.ClientPacketListenerMixin",
-    "sable.EntitySubLevelRotationHelperMixin"
-  ],
+  "client": [],
   "injectors": {
     "defaultRequire": 1
   }

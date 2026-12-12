@@ -28,6 +28,7 @@ public class MultiPurposeAutocannonRoundItem extends FlakAutocannonRoundItem {
         }
         CustomData d = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY);
         if (d.contains("soul_fire")) projectile.setSoulFire(true);
+        if (HighVelocitySupport.isHighVelocity(stack)) projectile.setHighVelocity(true);
         return projectile;
     }
     @Override

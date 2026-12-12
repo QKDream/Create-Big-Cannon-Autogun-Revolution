@@ -1,5 +1,28 @@
 # Changelog / 更新日志
 
+## v2.8fix4 — 2026-12-12
+
+**English**
+- 🐛 Fixed shells fired from SABLE ships flying visibly (and hitting) off the barrel axis. 2.8fix2 made the client packet handlers actually run, and they cancelled `handleMoveEntity`/`handleTeleportEntity`/`handleAddEntity` at HEAD and re-implemented `lerpTo` by hand - but SABLE wraps exactly that `lerpTo` call with `@WrapOperation` to convert between sub-level-local and world space, and the server sends sub-level-local movement packets for entities tracked by a ship. The shells were therefore interpolated in the wrong space; 2.8fix1 had no such symptom because those checks were dead code then. Both client mixins are removed, so SABLE/vanilla handle our projectiles exactly like CBC's own
+- 🐛 Fixed high-velocity rounds being rejected by other CBC addons' cannons and ammo boxes. The Create: Fire Control adapter for the Mianbao autocannon hard-codes a namespace whitelist (`createbigcannons` only) for both the cartridge and the ammo box contents, so `cbcaddon:high_velocity_autocannon_cartridge` could never be loaded or fired. The "high velocity" flag now lives on the round itself (CUSTOM_DATA `high_velocity`, same style as `soul_fire`) and the gunpowder upgrade recipe keeps the original cartridge item, so a vanilla `createbigcannons:autocannon_cartridge` filled with our round and upgraded stays a CBC item and works in those cannons - at 2x speed
+- 🐛 Heavy Explosive rounds can now be high velocity too (the cartridge's instanceof chain missed them)
+- 🐛 Added the missing `cbcaddon:heavy_explosive_autocannon` entry to `ritchiesprojectilelib:precise_motion`
+- 📝 Version bumped to 2.8fix4
+
+**中文**
+- 🐛 修复 SABLE 船上机炮发射的炮弹明显偏离炮口方向（而且是真偏）。2.8fix2 让客户端包处理真正生效后，它在 `handleMoveEntity`/`handleTeleportEntity`/`handleAddEntity` 的 HEAD 直接 cancel 并手写了一份 `lerpTo`；而 SABLE 正是用 `@WrapOperation` 包住那句 `lerpTo` 做"子关卡局部坐标↔世界坐标"换算的，服务端对被船体跟踪的实体也是按局部坐标发移动包。于是炮弹在错误的空间里插值，从炮口出来就是歪的；2.8fix1 没有这个症状，因为当时那段判定是死代码。现在两个客户端混入已删除，我们的弹体与 CBC 自带弹体走同一条 SABLE/原版路径
+- 🐛 修复二倍速弹装不进其它附属机炮/弹药盒。`机械动力：先进火控` 的面包机炮适配层对弹壳和弹药盒内容都写死了 `createbigcannons` 命名空间白名单，`cbcaddon:high_velocity_autocannon_cartridge` 永远装不进去、也永远不发射。现在"二倍速"标记记在**弹头**上（CUSTOM_DATA 的 `high_velocity`，与 `soul_fire` 同一写法），火药升级配方保留原弹壳物品 —— 用 CBC 原版弹壳装我们的弹头再加火药升级，外层仍是 CBC 物品，火控面包炮可正常装盒/开火，速度仍为 2 倍
+- 🐛 重爆弹现在也支持二倍速（之前高速弹壳的 instanceof 链漏了它）
+- 🐛 `ritchiesprojectilelib:precise_motion` 补上遗漏的 `cbcaddon:heavy_explosive_autocannon`
+- 📝 版本号提升至 2.8fix4
+
+**Русский**
+- 🐛 Исправлен вылет снарядов мимо оси ствола на кораблях SABLE. В 2.8fix2 клиентские обработчики пакетов начали реально работать и на HEAD отменяли `handleMoveEntity`/`handleTeleportEntity`/`handleAddEntity`, вручную повторяя `lerpTo` — но именно этот вызов SABLE оборачивает через `@WrapOperation`, чтобы пересчитывать координаты между локальным пространством подуровня и миром, а сервер присылает локальные координаты для сущностей, привязанных к кораблю. Снаряды интерполировались в неверном пространстве; в 2.8fix1 симптома не было, потому что эта проверка тогда не работала. Оба клиентских миксина удалены — наши снаряды обрабатываются так же, как снаряды самого CBC
+- 🐛 Исправлен отказ приёма высокоскоростных снарядов чужими орудиями и ящиками боеприпасов. Адаптер Mianbao из Create: Fire Control жёстко требует пространство имён `createbigcannons` и для патрона, и для содержимого ящика, поэтому `cbcaddon:high_velocity_autocannon_cartridge` не принимался. Теперь флаг «высокая скорость» хранится на самом снаряде (CUSTOM_DATA `high_velocity`, как `soul_fire`), а рецепт с порохом сохраняет исходный патрон: ванильный `createbigcannons:autocannon_cartridge` с нашим снарядом остаётся предметом CBC и работает в этих орудиях с двойной скоростью
+- 🐛 Тяжёлый фугасный снаряд теперь тоже поддерживает высокую скорость
+- 🐛 В `ritchiesprojectilelib:precise_motion` добавлен пропущенный `cbcaddon:heavy_explosive_autocannon`
+- 📝 Версия повышена до 2.8fix4
+
 ## v2.8fix3 — 2026-12-07
 
 **English**

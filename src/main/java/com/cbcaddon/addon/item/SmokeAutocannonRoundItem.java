@@ -31,6 +31,7 @@ public class SmokeAutocannonRoundItem extends FlakAutocannonRoundItem {
         if (potion != PotionContents.EMPTY) {
             projectile.setPotionContents(potion);
         }
+        if (HighVelocitySupport.isHighVelocity(stack)) projectile.setHighVelocity(true);
         return projectile;
     }
     @Override

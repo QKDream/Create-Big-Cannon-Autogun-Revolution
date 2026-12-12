@@ -2,6 +2,7 @@ package com.cbcaddon.addon.item;
 
 import com.cbcaddon.addon.entity.APFSDSAutocannonProjectile;
 import com.cbcaddon.addon.entity.APHEAutocannonProjectile;
+import com.cbcaddon.addon.entity.HeavyExplosiveAutocannonProjectile;
 import com.cbcaddon.addon.entity.MultiPurposeAutocannonProjectile;
 import com.cbcaddon.addon.entity.SAPAutocannonProjectile;
 import com.cbcaddon.addon.entity.ShrapnelAutocannonProjectile;
@@ -40,7 +41,13 @@ public class HighVelocityAutocannonCartridgeItem extends AutocannonCartridgeItem
             mp.setHighVelocity(true);
         } else if (projectile instanceof SmokeAutocannonProjectile smoke) {
             smoke.setHighVelocity(true);
+        } else if (projectile instanceof HeavyExplosiveAutocannonProjectile heavy) {
+            heavy.setHighVelocity(true);
         }
+
+        // New cartridges carry the marker on the round itself (see HighVelocitySupport),
+        // so the round's own getAutocannonProjectile applies it. The instanceof chain above
+        // only exists so cartridges saved before 2.8fix4 keep their doubled speed.
 
         CustomData customData = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY);
         if (customData.contains("soul_fire")) {
