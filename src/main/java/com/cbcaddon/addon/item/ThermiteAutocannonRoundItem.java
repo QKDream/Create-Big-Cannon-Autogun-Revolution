@@ -34,6 +34,9 @@ public class ThermiteAutocannonRoundItem extends FlakAutocannonRoundItem {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, context, tooltip, flag);
+        if (HighVelocitySupport.isHighVelocity(stack))
+            tooltip.add(Component.translatable("tooltip.cbcaddon.high_velocity_marker"));
+
         tooltip.add(Component.translatable("tooltip.cbcaddon.thermite_round"));
         CustomData d = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY);
         if (d.contains("soul_fire")) tooltip.add(Component.translatable("tooltip.cbcaddon.soul_fire_applied"));

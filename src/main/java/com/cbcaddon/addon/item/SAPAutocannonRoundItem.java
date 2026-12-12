@@ -34,6 +34,9 @@ public class SAPAutocannonRoundItem extends FlakAutocannonRoundItem {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, context, tooltip, flag);
+        if (HighVelocitySupport.isHighVelocity(stack))
+            tooltip.add(Component.translatable("tooltip.cbcaddon.high_velocity_marker"));
+
         tooltip.add(Component.translatable("tooltip.cbcaddon.sap_round"));
         tooltip.add(Component.translatable("tooltip.cbcaddon.penetration", 6));
         CustomData d = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY);

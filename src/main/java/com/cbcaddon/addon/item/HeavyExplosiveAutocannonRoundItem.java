@@ -24,6 +24,9 @@ public class HeavyExplosiveAutocannonRoundItem extends FlakAutocannonRoundItem {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, context, tooltip, flag);
+        if (HighVelocitySupport.isHighVelocity(stack))
+            tooltip.add(Component.translatable("tooltip.cbcaddon.high_velocity_marker"));
+
         tooltip.add(Component.translatable("tooltip.cbcaddon.heavy_explosive_round"));
     }
 }

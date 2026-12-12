@@ -36,7 +36,8 @@
   "tooltip.cbcaddon.heavy_explosive_round": "§6重爆弹 §7- 持续加速，巨大爆炸",
 
   "tooltip.cbcaddon.soul_fire_device": "§c与弹药合成，附加火焰爆炸 + 25%生命伤害",
-  "tooltip.cbcaddon.high_velocity": "§b初速2倍",
+  "tooltip.cbcaddon.high_velocity": "§b初速2倍 · 穿透2倍",
+  "tooltip.cbcaddon.high_velocity_marker": "§b高速弹药 §7- 初速2倍 · 穿透2倍",
   "tooltip.cbcaddon.penetration": "§7穿深: §f%s",
   "tooltip.cbcaddon.soul_fire_applied": "§c灵魂火装置已安装",
 
