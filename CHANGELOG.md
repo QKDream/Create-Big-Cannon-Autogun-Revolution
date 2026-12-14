@@ -1,8 +1,8 @@
 # Changelog / 更新日志
 
-## v2.8fix6 — 2026-12-12
+## v3.0 — 2026-12-14
 
-> 对外发布版。2.8fix4 / 2.8fix5 是过程中的内部测试编号，内容与本版相同；文件与存档完全兼容。
+> v3.0 为正式版本号（2.8fix2 ~ 2.8fix6 为过程中的测试编号，内容与本版相同）；文件与存档完全兼容。后续改动统一使用 3.0.x 编号。
 
 **English**
 - 🔧 Fixed the client disconnect right after joining a world or server (`Internal Exception: NullPointerException ... "p_132520_" is null`). The client packet handlers injected at HEAD, i.e. before vanilla's `PacketUtils.ensureRunningOnSameThread(...)`, so they also ran on the netty thread while the client level was still null; both client mixins are removed, so the crash path no longer exists
@@ -12,7 +12,7 @@
 - ⚖️ High-velocity rounds now double **penetration** as well as muzzle velocity (Heavy Explosive doubles its final effective penetration). The marker is persistent; only the speed boost is one-shot on tick 0
 - 🐛 Heavy Explosive rounds can be high velocity too, and the missing `cbcaddon:heavy_explosive_autocannon` entry was added to `ritchiesprojectilelib:precise_motion`
 - 📝 README corrected (real penetration values, how to make high-velocity rounds, addon compatibility)
-- 📝 Version bumped to 2.8fix6
+- 📝 Version bumped to 3.0
 
 **中文**
 - 🔧 修复进世界/进服务器立刻断线（`Internal Exception: NullPointerException ... "p_132520_" is null`）。客户端包处理注入在 HEAD，即原版 `PacketUtils.ensureRunningOnSameThread(...)` 之前，会在 Netty 线程上、客户端 level 仍为 null 时执行；两个客户端混入已删除，崩溃路径不复存在
@@ -22,7 +22,7 @@
 - ⚖️ 二倍速弹的**穿透也翻倍**（重爆弹按最终有效穿透翻倍）；标记改为持久，只有速度加成在第 0 tick 一次性应用
 - 🐛 重爆弹支持二倍速；`ritchiesprojectilelib:precise_motion` 补上遗漏的 `cbcaddon:heavy_explosive_autocannon`
 - 📝 README 数值订正（真实穿透值、高速弹两种做法、附属兼容说明）
-- 📝 版本号提升至 2.8fix6
+- 📝 版本号提升至 3.0
 
 **Русский**
 - 🔧 Исправлено отключение сразу после входа в мир/на сервер (`Internal Exception: NullPointerException ... "p_132520_" is null`): клиентские обработчики пакетов были инжектированы в HEAD, то есть до `PacketUtils.ensureRunningOnSameThread(...)`, и выполнялись в потоке Netty при ещё пустом level. Оба клиентских миксина удалены
@@ -32,7 +32,7 @@
 - ⚖️ Высокоскоростные снаряды теперь удваивают и **бронепробитие** (тяжёлый фугасный — итоговое эффективное). Флаг постоянный, одноразово применяется только ускорение на 0-м тике
 - 🐛 Тяжёлый фугасный снаряд поддерживает высокую скорость; в `precise_motion` добавлен пропущенный `cbcaddon:heavy_explosive_autocannon`
 - 📝 README исправлен
-- 📝 Версия повышена до 2.8fix6
+- 📝 Версия повышена до 3.0
 
 ## v2.8fix5 — 2026-12-12
 
